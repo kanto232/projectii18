@@ -92,13 +92,12 @@ class ProductListSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             'id', 'product_name', 'subcategory',
-            'images_product'
-        ]
+            'images_product']
 
-        def get_avg_rating(self, obj):
+    def get_avg_rating(self, obj):
             return obj.get_avg_rating()
 
-        def count_person(self, obj):
+    def count_person(self, obj):
             return obj.count_person()
 
 class SubCategoryDetailSerializer(serializers.ModelSerializer):
@@ -120,7 +119,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(serializers.ModelSerializer):
     subcategory = SubCategoryListSerializer()
     images_product = ProductImageSerializer(many=True, read_only=True)
-    review_product = ReviewSerializer(many=True, read_only=True)  # <- source убран
+    review_product = ReviewSerializer(many=True, read_only=True)
 
     class Meta:
         model = Product
@@ -129,15 +128,23 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             'subcategory', 'images_product', 'review_product'
         ]
 
-class CartSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Cart
-        fields = '__all__'
 
 
 class CartItemSerializer(serializers.ModelSerializer):
+    product = ProductListSerializer(read_only=True)
+    product_id = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(),
+                                                    write_only=True,
+                                                   source='product')
     class Meta:
         model = CartItem
-        fields = '__all__'
+        fields = ['id', 'product', 'product_id', 'quantity']
+
+class CartSerializer(serializers.ModelSerializer):
+    items = CartItemSerializer(many=True, read_only=True)
+    class Meta:
+        model = Cart
+        fields = ['id', 'user', 'items']
+
+
 
 

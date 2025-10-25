@@ -57,6 +57,7 @@ class UserProfileViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         return UserProfile.objects.filter(id=self.request.user.id)
+
 class CategoryListAPIView(generics.ListAPIView):
     queryset = Category.objects.all()
     serializer_class = CategoryListSerializer
@@ -98,6 +99,22 @@ class CartViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartSerializer
 
+    def get_queryset(self):
+        return Cart.objects.filter(user=self.request.user)
+
+    def retrieve(self, request, *args, **kwargs):
+        cart, created = Cart.objects.get_or_create(user=request.user)
+        serializer = self.get_serializer(cart)
+        return Response(serializer.data)
+
 class CartItemViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartItemSerializer
+
+    def get_queryset(self):
+        return CartItem.objects.filter(cart__user=self.request.user)
+
+    def perform_create(self, serializer):
+        cart, created=Cart.objects.get_or_create(user=self.request.user)
+        serializer.save(cart=cart)
+

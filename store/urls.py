@@ -1,12 +1,10 @@
 from django.urls import path, include
 from rest_framework import routers
-from .views import (UserProfileViewSet, CategoryListAPIView, CategoryDetailAPIView, SubCategoryListAPIView, SubCategoryDetailAPIView, ProductListAPIView, ProductDetailAPIView, ProductImageViewSet, ReviewViewSet, CartViewSet, CartItemViewSet, RegisterView, CustomLoginView, LogoutView)
+from .views import (UserProfileViewSet, CategoryListAPIView, CategoryDetailAPIView, SubCategoryListAPIView, SubCategoryDetailAPIView, ProductListAPIView, ProductDetailAPIView, ReviewViewSet, CartViewSet, CartItemViewSet, RegisterView, CustomLoginView, LogoutView)
 
 router = routers.SimpleRouter()
 router.register(r'user', UserProfileViewSet)
 router.register(r'review', ReviewViewSet)
-router.register(r'cart', CartViewSet, basename='cart')
-router.register(r'cart_item', CartItemViewSet, basename='cart_item')
 
 urlpatterns = [
     path('', include(router.urls)),
@@ -19,4 +17,7 @@ urlpatterns = [
     path('sub_category/<int:pk>/', SubCategoryDetailAPIView.as_view(), name='sub-category_detail'),
     path('product/', ProductListAPIView.as_view(), name='product-list'),
     path('product/<int:pk>/', ProductDetailAPIView.as_view(), name='product_detail'),
+    path('cart/', CartViewSet.as_view({'get': 'list', 'post': 'create'}), name='cart-list'),
+    path('cart-items/', CartItemViewSet.as_view({'get': 'list', 'post': 'create'})),
+    path('cart-items/<int:pk>/', CartItemViewSet.as_view({'put': 'update', 'delete': 'destroy'})),
 ]
